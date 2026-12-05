@@ -271,3 +271,166 @@
     transition: none;
   }
 }
+
+/* ===== Хүснэгтийн босоо гүйлгэгчийг арилгах ===== */
+.pd-section .table-responsive,
+.cart-table-wrap {
+  max-height: none;
+  overflow-y: visible;
+}
+
+/* ===== Нэвтрэх, профайл, сагс, захиалга: нийтлэг ===== */
+[data-au-root] [hidden],
+[data-pf-root] [hidden],
+[data-cart-root] [hidden],
+[data-co-root] [hidden] {
+  display: none !important;
+}
+
+.au-card {
+  height: 100%;
+  padding: 1.5rem;
+  background: #fff;
+  border: 1px solid var(--ft-border, #e5e5ea);
+  border-radius: 16px;
+}
+
+.au-title {
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ft-primary, #1d1d1f);
+}
+
+.au-fieldset {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.au-legend {
+  float: none;
+  width: auto;
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.au-empty {
+  padding: 2rem 1.5rem;
+  text-align: center;
+  background: #fff;
+  border: 1px dashed var(--ft-border, #d2d2d7);
+  border-radius: 14px;
+}
+
+.au-avatar {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--ft-primary, #1d1d1f);
+  border-radius: 50%;
+}
+
+.au-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  font-size: 0.9rem;
+  border-top: 1px solid var(--ft-border, #e5e5ea);
+}
+
+/* ===== Сагс ===== */
+.cart-table th {
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ft-muted, #6e6e73);
+}
+
+.cart-table td {
+  vertical-align: middle;
+}
+
+.cart-prod {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 14rem;
+}
+
+.cart-prod img {
+  flex: none;
+  width: 5rem;
+  height: 3rem;
+  object-fit: contain;
+  background: var(--ft-bg, #f5f5f7);
+  border-radius: 8px;
+}
+
+.cart-summary {
+  position: sticky;
+  top: 8.5rem;
+  padding: 1.25rem;
+  background: #fff;
+  border: 1px solid var(--ft-border, #e5e5ea);
+  border-radius: 16px;
+}
+
+.cart-sum-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0;
+}
+
+.cart-sum-total {
+  margin-top: 0.4rem;
+  padding-top: 0.8rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+  border-top: 1px solid var(--ft-border, #e5e5ea);
+}
+
+/* ===== Захиалга баталгаажуулах ===== */
+.co-pay-option {
+  display: block;
+  margin-bottom: 0.6rem;
+  padding: 0.75rem 1rem 0.75rem 2.4rem;
+  background: #fff;
+  border: 1px solid var(--ft-border, #d2d2d7);
+  border-radius: 10px;
+}
+
+.co-items {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.co-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0;
+  font-size: 0.9rem;
+  border-bottom: 1px solid var(--ft-border, #e5e5ea);
+}
+
+.co-item-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 991.98px) {
+  .cart-summary {
+    position: static;
+  }
+}
