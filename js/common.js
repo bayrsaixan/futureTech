@@ -272,22 +272,26 @@
     return container;
   }
 
-  function showToast(message, isWarning) {
+  function showToast(message, isWarning, options) {
     var container = ensureToastContainer();
     while (container.children.length >= MAX_VISIBLE_TOASTS) {
       container.removeChild(container.firstElementChild);
     }
 
+    var showCartLink = !(options && options.hideCartLink);
     var toast = document.createElement('div');
     toast.className = 'ft-toast' + (isWarning ? ' is-warning' : '');
     toast.setAttribute('role', isWarning ? 'alert' : 'status');
     toast.setAttribute('aria-live', isWarning ? 'assertive' : 'polite');
 
     var prefix = isWarning ? 'Анхаар: ' : '';
+    var cartBtnHtml = showCartLink
+      ? '  <a href="cart.html" class="btn btn-sm btn-ft-primary">Сагс</a>'
+      : '';
     toast.innerHTML =
       '<span class="flex-grow-1">' + escapeHtml(prefix + message) + '</span>' +
       '<div class="d-flex align-items-center gap-1 flex-shrink-0">' +
-      '  <a href="cart.html" class="btn btn-sm btn-ft-primary">Сагс</a>' +
+      cartBtnHtml +
       '  <button type="button" class="btn-close btn-close-white btn-sm" aria-label="Мэдэгдэл хаах"></button>' +
       '</div>';
 
@@ -750,10 +754,37 @@
     });
   }
 
+  function syncAuthHeaderLink() {
+    if (!global.FTStorage) return;
+    var activeId = null;
+    try {
+      activeId = global.sessionStorage.getItem('activeUserId');
+    } catch (e) {}
+    if (!activeId) return;
+
+    var users = global.FTStorage.readJSON(global.FTStorage.KEYS.USERS, []);
+    if (!Array.isArray(users)) return;
+    var found = null;
+    for (var i = 0; i < users.length; i += 1) {
+      if (users[i] && users[i].id === activeId) {
+        found = users[i];
+        break;
+      }
+    }
+    if (!found || !found.name) return;
+
+    var links = document.querySelectorAll('.ft-header-actions a[href="auth.html"]');
+    for (var j = 0; j < links.length; j += 1) {
+      links[j].textContent = found.name;
+      links[j].setAttribute('href', 'profile.html');
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     if (global.FTStorage) {
       global.FTStorage.ensureSeeded();
       syncCartCounter();
+      syncAuthHeaderLink();
     }
     initScrollToTopButton();
     bindGlobalEvents();

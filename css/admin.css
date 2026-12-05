@@ -44,3 +44,14 @@
   border-radius: 0.5rem;
   background: #F5F5F7;
 }
+
+@media (max-width: 575.98px) {
+  .ft-admin-shell {
+    padding: 1.25rem 0 2.5rem;
+  }
+
+  .ft-navbar .ft-header-btn {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.78rem;
+  }
+}

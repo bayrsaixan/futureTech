@@ -32,12 +32,26 @@
     return (Number(amount) || 0).toLocaleString('en-US') + ' \u20AE';
   }
 
+  function formatOrderDate(raw) {
+    if (!raw) return '-';
+    var d = new Date(raw);
+    if (isNaN(d.getTime())) return String(raw);
+    var pad = function (n) { return n < 10 ? '0' + n : String(n); };
+    return (
+      d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+      ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes())
+    );
+  }
+
   function initOrdersPage() {
     var container = document.getElementById('ordersContainer');
     var userBadge = document.getElementById('activeUserDisplay');
     if (!container) return;
 
-    var activeUserId = sessionStorage.getItem('activeUserId');
+    var activeUserId = null;
+    try {
+      activeUserId = sessionStorage.getItem('activeUserId');
+    } catch (e) {}
     var esc = window.FTCommon && FTCommon.escapeHtml ? FTCommon.escapeHtml : function (v) { return String(v == null ? '' : v); };
 
     if (userBadge) {
@@ -79,12 +93,12 @@
       return (
         '<tr>' +
           '<td class="fw-semibold">' + esc(ord.orderId || '-') + '</td>' +
-          '<td>' + esc(ord.createdAt || '-') + '</td>' +
+          '<td>' + esc(formatOrderDate(ord.createdAt)) + '</td>' +
           '<td>' + itemsSummary + '</td>' +
           '<td>' + esc(ord.paymentMethod || '-') + '</td>' +
           '<td><span class="badge text-bg-light border">' + esc(ord.paymentStatus || 'Хүлээгдэж буй') + '</span></td>' +
           '<td><span class="badge text-bg-secondary">' + esc(ord.orderStatus || 'Шинэ') + '</span></td>' +
-          '<td class="text-end fw-semibold">' + esc(formatMoney(ord.total)) + '</td>' +
+          '<td class="text-end fw-semibold text-nowrap">' + esc(formatMoney(ord.total)) + '</td>' +
         '</tr>'
       );
     }).join('');
@@ -125,7 +139,10 @@
     function renderCards(target, items, emptyText) {
       if (!target) return;
       if (!items.length) {
-        target.innerHTML = '<div class="bg-white rounded-4 shadow-sm p-4 text-secondary">' + esc(emptyText) + '</div>';
+        target.innerHTML =
+          '<div class="col-12">' +
+            '<div class="bg-white rounded-4 shadow-sm p-4 text-secondary">' + esc(emptyText) + '</div>' +
+          '</div>';
         return;
       }
       target.innerHTML = items.map(function (item) {
@@ -133,11 +150,13 @@
           ? '<img src="' + esc(sanUrl(item.image, 'help.html')) + '" alt="' + esc(item.title || 'Мэдээлэл') + '" class="img-fluid rounded-3 mb-3">'
           : '';
         return (
-          '<article class="bg-white rounded-4 shadow-sm p-4 h-100">' +
-            imgHtml +
-            '<h3 class="h6 fw-semibold mb-2">' + esc(item.title || 'Гарчиггүй') + '</h3>' +
-            '<p class="text-secondary small mb-0">' + esc(item.body || item.summary || '') + '</p>' +
-          '</article>'
+          '<div class="col-md-6">' +
+            '<article class="bg-white rounded-4 shadow-sm p-4 h-100">' +
+              imgHtml +
+              '<h3 class="h6 fw-semibold mb-2">' + esc(item.title || 'Гарчиггүй') + '</h3>' +
+              '<p class="text-secondary small mb-0">' + esc(item.body || item.summary || '') + '</p>' +
+            '</article>' +
+          '</div>'
         );
       }).join('');
     }
@@ -146,7 +165,7 @@
     var faqs = published.filter(function (i) { return i.type === 'faq' || i.category === 'faq'; });
     var news = published.filter(function (i) { return i.type === 'news' || i.category === 'news'; });
 
-    renderCards(guidesEl, guides.length ? guides : published, 'Нийтлэгдсэн заавар одоогоор алга.');
+    renderCards(guidesEl, guides, 'Нийтлэгдсэн заавар одоогоор алга.');
     renderCards(faqEl, faqs, 'Нийтлэгдсэн түгээмэл асуулт одоогоор алга.');
     renderCards(newsEl, news, 'Нийтлэгдсэн мэдээ одоогоор алга.');
 
@@ -165,7 +184,7 @@
 
         if (!sender || !msg) {
           if (window.FTCommon && FTCommon.showToast) {
-            FTCommon.showToast('Нэр болон мессежээ бүрэн бичнэ үү.', true);
+            FTCommon.showToast('Нэр болон мессежээ бүрэн бичнэ үү.', true, { hideCartLink: true });
           }
           return;
         }
@@ -177,7 +196,7 @@
             '</div>';
         }
         if (window.FTCommon && FTCommon.showToast) {
-          FTCommon.showToast('Холбоо барих хүсэлт илгээгдлээ.', false);
+          FTCommon.showToast('Холбоо барих хүсэлт илгээгдлээ.', false, { hideCartLink: true });
         }
         formEl.reset();
       });

@@ -63,6 +63,10 @@
     global.sessionStorage.removeItem(key);
     if (key === SESSION_ROLE) {
       global.sessionStorage.removeItem('ftAdminMode');
+      try {
+        global.localStorage.removeItem('ft_admin_mode');
+        global.localStorage.removeItem('adminTestMode');
+      } catch (err2) {}
     }
   } catch (err) {
     /* ignore */

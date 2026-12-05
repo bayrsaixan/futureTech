@@ -88,6 +88,36 @@
     });
   }
 
+  function syncSeedProductImages(existingList, seedProducts) {
+    if (!Array.isArray(existingList) || !Array.isArray(seedProducts)) {
+      return existingList;
+    }
+    var photoMap = {};
+    for (var i = 0; i < seedProducts.length; i += 1) {
+      var sp = seedProducts[i];
+      if (sp && sp.id && typeof sp.image === 'string' && sp.image && sp.image.indexOf('data:image/svg+xml') !== 0) {
+        photoMap[sp.id] = sp.image;
+      }
+    }
+    var changed = false;
+    var updated = existingList.map(function (item) {
+      if (
+        item &&
+        Object.prototype.hasOwnProperty.call(photoMap, item.id) &&
+        typeof item.image === 'string' &&
+        item.image.indexOf('data:image/svg+xml') === 0
+      ) {
+        changed = true;
+        return Object.assign({}, item, { image: photoMap[item.id] });
+      }
+      return item;
+    });
+    if (changed) {
+      writeJSON(STORAGE_KEYS.PRODUCTS, updated);
+    }
+    return updated;
+  }
+
   function ensureSeeded() {
     var seed = getSeed();
 
@@ -95,6 +125,8 @@
     var validProducts = Array.isArray(existingProducts) ? existingProducts.filter(isValidProduct) : [];
     if (validProducts.length === 0) {
       writeJSON(STORAGE_KEYS.PRODUCTS, seed.products);
+    } else {
+      syncSeedProductImages(validProducts, seed.products);
     }
 
     var existingCategories = readJSON(STORAGE_KEYS.CATEGORIES, null);

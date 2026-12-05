@@ -275,8 +275,10 @@
 /* ===== Хүснэгтийн босоо гүйлгэгчийг арилгах ===== */
 .pd-section .table-responsive,
 .cart-table-wrap {
+  max-width: 100%;
   max-height: none;
-  overflow-y: visible;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 /* ===== Нэвтрэх, профайл, сагс, захиалга: нийтлэг ===== */

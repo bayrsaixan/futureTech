@@ -404,6 +404,7 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+  border-radius: var(--ft-radius-sm);
 }
 
 .ft-promo-tile-tag {
@@ -485,6 +486,7 @@
   height: 100%;
   object-fit: contain;
   display: block;
+  border-radius: var(--ft-radius-sm);
 }
 
 .ft-badge-discount {

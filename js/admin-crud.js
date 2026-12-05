@@ -26,20 +26,50 @@
     return (Number(val) || 0).toLocaleString('en-US') + ' \u20AE';
   }
 
+  var EMPTY_IMG_SVG =
+    'data:image/svg+xml;charset=UTF-8,' +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">' +
+        '<rect width="96" height="96" rx="12" fill="#F5F5F7"/>' +
+        '<rect x="22" y="26" width="52" height="44" rx="6" fill="none" stroke="#AEAEB2" stroke-width="4"/>' +
+        '<circle cx="37" cy="41" r="5" fill="#0071E3"/>' +
+        '<path d="M26 62 L42 46 L54 57 L62 49 L70 62" fill="none" stroke="#86868B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>'
+    );
+
+  function resolveAdminImg(url) {
+    var trimmed = typeof url === 'string' ? url.trim() : '';
+    if (!trimmed) return EMPTY_IMG_SVG;
+    var safe = sanUrl(trimmed, '');
+    if (!safe || safe === '../index.html' || safe === '#') return EMPTY_IMG_SVG;
+    if (!/^(https?:\/\/|data:|\/|\.\.?\/)/i.test(safe)) {
+      return '../' + safe;
+    }
+    return safe;
+  }
+
   function notify(msg, isError) {
     if (window.FTCommon && typeof FTCommon.showToast === 'function') {
-      FTCommon.showToast(msg, !!isError);
+      FTCommon.showToast(msg, !!isError, { hideCartLink: true });
     } else {
       alert(msg);
     }
+  }
+
+  function enableAdminSession() {
+    try {
+      sessionStorage.setItem('ftAdminMode', 'true');
+    } catch (e) {}
+    try {
+      localStorage.setItem('ft_admin_mode', 'true');
+    } catch (e) {}
   }
 
   function isAdminAuthorized() {
     try {
       var params = new URLSearchParams(window.location.search);
       if (params.get('admin') === '1') {
-        sessionStorage.setItem('ftAdminMode', 'true');
-        localStorage.setItem('ft_admin_mode', 'true');
+        enableAdminSession();
         return true;
       }
     } catch (e) {}
@@ -56,14 +86,51 @@
     return roleSession === 'true' || roleSession === 'admin' || roleLocal === 'true' || roleLocal === 'admin';
   }
 
-  function guardAdminPage() {
+  function guardAdminPage(onAuthorized) {
     var page = document.body.getAttribute('data-admin-page');
     if (!page) return true;
-    if (!isAdminAuthorized()) {
-      window.location.replace('../auth.html');
-      return false;
+    if (isAdminAuthorized()) return true;
+
+    var mainEl = document.getElementById('mainContent');
+    var containerEl = mainEl ? mainEl.querySelector('.container') : null;
+    var savedHtml = containerEl ? containerEl.innerHTML : '';
+
+    if (containerEl) {
+      containerEl.innerHTML =
+        '<div class="ft-admin-card text-center py-5 mx-auto" style="max-width: 560px;">' +
+          '<h1 class="h4 fw-bold mb-2">Админ эрх шаардлагатай</h1>' +
+          '<p class="text-secondary mb-4">Админ удирдлагын хэсэг рүү нэвтрэхийн тулд нэвтрэх хуудас эсвэл доорх туршилтын горимыг ашиглана уу.</p>' +
+          '<div class="d-flex flex-wrap justify-content-center gap-2">' +
+            '<button type="button" class="btn btn-ft-primary btn-sm" id="ftEnableAdminDemoBtn">Туршилтын админ эрх асаах</button>' +
+            '<a href="../auth.html" class="btn btn-ft-outline btn-sm">Нэвтрэх хуудас (auth.html)</a>' +
+          '</div>' +
+        '</div>';
+
+      var enableBtn = document.getElementById('ftEnableAdminDemoBtn');
+      if (enableBtn) {
+        enableBtn.addEventListener('click', function () {
+          enableAdminSession();
+          containerEl.innerHTML = savedHtml;
+          if (typeof onAuthorized === 'function') {
+            onAuthorized();
+          }
+        });
+      }
     }
-    return true;
+
+    if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+      try {
+        fetch('../auth.html', { method: 'HEAD' })
+          .then(function (res) {
+            if (res && res.ok) {
+              window.location.replace('../auth.html');
+            }
+          })
+          .catch(function () {});
+      } catch (e) {}
+    }
+
+    return false;
   }
 
   function readJsonStorage(key, fallback) {
@@ -275,7 +342,7 @@
         var isActive = p.active !== false;
         return (
           '<tr>' +
-            '<td><img src="' + esc(sanUrl(p.image, '../categories.html')) + '" alt="' + esc(p.name || 'Бараа') + '" class="ft-admin-thumb"></td>' +
+            '<td><img src="' + esc(resolveAdminImg(p.image)) + '" alt="' + esc(p.name || 'Бараа') + '" class="ft-admin-thumb"></td>' +
             '<td><div class="fw-semibold">' + esc(p.name || '') + '</div><div class="small text-muted">' + esc(p.id || '') + ' &middot; ' + esc(p.brand || '') + '</div></td>' +
             '<td>' + esc(p.category || '') + '</td>' +
             '<td class="fw-semibold">' + esc(fmtPrice(p.price)) + '</td>' +
@@ -310,7 +377,7 @@
       var name = document.getElementById('prodName').value.trim();
       var category = document.getElementById('prodCategory').value;
       var brand = document.getElementById('prodBrand').value.trim();
-      var price = Number(document.getElementById('prodPrice').value) || 0;
+      var price = Math.max(0, Number(document.getElementById('prodPrice').value) || 0);
       var stock = Math.max(0, parseInt(document.getElementById('prodStock').value, 10) || 0);
       var image = document.getElementById('prodImage').value.trim();
       var shortDesc = document.getElementById('prodDesc').value.trim();
@@ -325,6 +392,7 @@
       if (editId) {
         var idx = products.findIndex(function (item) { return String(item.id) === editId; });
         if (idx !== -1) {
+          var prevCategory = products[idx].category;
           products[idx].name = name;
           products[idx].category = category;
           products[idx].brand = brand;
@@ -333,6 +401,9 @@
           products[idx].image = image;
           products[idx].shortDesc = shortDesc;
           products[idx].active = active;
+          if (prevCategory !== category && /^product-[a-z]+\.html\?id=/.test(products[idx].detailUrl || '')) {
+            products[idx].detailUrl = 'product-' + category + '.html?id=' + encodeURIComponent(products[idx].id);
+          }
           saveProductsList(products);
           notify('Бараа шинэчлэгдлээ.', false);
         }
@@ -365,6 +436,13 @@
     if (resetBtn) {
       resetBtn.addEventListener('click', clearForm);
     }
+
+    tableBody.addEventListener('error', function (e) {
+      if (e.target && e.target.tagName === 'IMG' && e.target.getAttribute('data-fb-applied') !== '1') {
+        e.target.setAttribute('data-fb-applied', '1');
+        e.target.src = EMPTY_IMG_SVG;
+      }
+    }, true);
 
     tableBody.addEventListener('click', function (e) {
       var products = getAllProductsList();
@@ -580,6 +658,11 @@
   }
 
   /* 26. admin/content.html */
+  function getContentBody(item) {
+    if (!item) return '';
+    return item.body || item.summary || '';
+  }
+
   function initContentAdmin() {
     var formEl = document.getElementById('contentForm');
     var bodyEl = document.getElementById('adminContentBody');
@@ -598,7 +681,7 @@
         return (
           '<tr>' +
             '<td><span class="badge text-bg-light border">' + esc(item.type || 'guide') + '</span></td>' +
-            '<td><div class="fw-semibold">' + esc(item.title || '') + '</div><div class="small text-secondary">' + esc(item.body || '') + '</div></td>' +
+            '<td><div class="fw-semibold">' + esc(item.title || '') + '</div><div class="small text-secondary">' + esc(getContentBody(item)) + '</div></td>' +
             '<td>' + (pub ? '<span class="badge text-bg-success">published: true</span>' : '<span class="badge text-bg-secondary">published: false</span>') + '</td>' +
             '<td class="text-end text-nowrap">' +
               '<button type="button" class="btn btn-ft-outline btn-sm me-1" data-edit-content="' + idx + '">Засах</button>' +
@@ -636,6 +719,7 @@
         items[i].type = type;
         items[i].title = title;
         items[i].body = body;
+        items[i].summary = body;
         items[i].published = published;
         notify('Контент шинэчлэгдлээ.', false);
       } else {
@@ -644,6 +728,7 @@
           type: type,
           title: title,
           body: body,
+          summary: body,
           published: published
         });
         notify('Шинэ контент нэмэгдлээ.', false);
@@ -668,7 +753,7 @@
           document.getElementById('contentEditIndex').value = String(idx);
           document.getElementById('contentType').value = target.type || 'guide';
           document.getElementById('contentTitle').value = target.title || '';
-          document.getElementById('contentBody').value = target.body || '';
+          document.getElementById('contentBody').value = getContentBody(target);
           document.getElementById('contentPublished').checked = target.published === true;
         }
         return;
@@ -689,8 +774,7 @@
     render();
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
-    if (!guardAdminPage()) return;
+  function bootAdminPages() {
     if (window.FTCommon && typeof FTCommon.syncCartCounter === 'function') {
       FTCommon.syncCartCounter();
     }
@@ -700,5 +784,10 @@
     initPaymentsAdmin();
     initCustomersAdmin();
     initContentAdmin();
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!guardAdminPage(bootAdminPages)) return;
+    bootAdminPages();
   });
 })();

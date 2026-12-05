@@ -327,7 +327,7 @@
       stock: 5,
       active: true,
       featured: true,
-      image: makeProductSvg('desktop-pc', 'Future-Tech', '9850X3D / RTX 5070', '#0EA5A4'),
+      image: 'images/desk-01.jpg',
       detailUrl: 'product-desktop.html',
       shortDesc: '2K/4K тоглоом болон өндөр ачааллын рендерт зориулсан шилдэг угсралт.',
       specs: {
@@ -379,7 +379,7 @@
       stock: 3,
       active: true,
       featured: false,
-      image: makeProductSvg('desktop-pc', 'ASUS ROG', 'Strix G16CH', '#DC2626'),
+      image: 'images/desk-03.jpg',
       detailUrl: 'product-desktop.html?id=desk-03',
       shortDesc: 'Үйлдвэрийн баталгаат тоглоомын суурин систем, RGB хөргөлттэй.',
       specs: {
@@ -405,7 +405,7 @@
       stock: 7,
       active: true,
       featured: false,
-      image: makeProductSvg('desktop-pc', 'Lenovo', 'ThinkCentre M70t', '#0F766E'),
+      image: 'images/desk-04.jpg',
       detailUrl: 'product-desktop.html?id=desk-04',
       shortDesc: 'Албан байгууллага болон санхүү, програм хангамжийн найдвартай суурин компьютер.',
       specs: {
@@ -458,7 +458,7 @@
       stock: 6,
       active: true,
       featured: true,
-      image: makeProductSvg('laptop', 'Dell', 'Latitude 5550', '#0284C7'),
+      image: 'images/lap-01.jpg',
       detailUrl: 'product-laptop.html',
       shortDesc: 'Оффис, инженер болон бизнесийн өндөр найдвартай 15.6 инчийн зөөврийн компьютер.',
       specs: {
@@ -484,7 +484,7 @@
       stock: 5,
       active: true,
       featured: true,
-      image: makeProductSvg('laptop', 'ASUS', 'Vivobook Pro 15', '#0EA5A4'),
+      image: 'images/lap-02.jpg',
       detailUrl: 'product-laptop.html?id=lap-02',
       shortDesc: 'Өнгөний нарийвчлал өндөртэй OLED дэлгэц, RTX график карттай бүтээлч ажилд зориулсан загвар.',
       specs: {
@@ -510,7 +510,7 @@
       stock: 8,
       active: true,
       featured: false,
-      image: makeProductSvg('laptop', 'Lenovo', 'ThinkPad E16 Gen 2', '#DC2626'),
+      image: 'images/lap-03.jpg',
       detailUrl: 'product-laptop.html?id=lap-03',
       shortDesc: 'Тав тухтай гар, бат бөх хөнгөн цагаан их биетэй бизнес зөөврийн компьютер.',
       specs: {
@@ -534,7 +534,7 @@
       stock: 4,
       active: true,
       featured: false,
-      image: makeProductSvg('laptop', 'Apple', 'MacBook Air M3', '#0F172A'),
+      image: 'images/lap-04.jpg',
       detailUrl: 'product-laptop.html?id=lap-04',
       shortDesc: 'Хөнгөн, дуу чимээгүй, батерей удаан барьдаг M3 чиптэй зөөврийн компьютер.',
       specs: {
@@ -560,7 +560,7 @@
       stock: 3,
       active: true,
       featured: false,
-      image: makeProductSvg('laptop', 'MSI', 'Katana 15 B13V', '#E11D48'),
+      image: 'images/lap-05.jpg',
       detailUrl: 'product-laptop.html?id=lap-05',
       shortDesc: '144Hz дэлгэц болон RTX 4060 график карттай тоглоомын зөөврийн компьютер.',
       specs: {
@@ -589,7 +589,7 @@
       stock: 4,
       active: true,
       featured: true,
-      image: makeProductSvg('gpu', 'ASUS', 'PRIME RTX 5080', '#0EA5A4'),
+      image: 'images/part-01.jpg',
       detailUrl: 'product-parts.html',
       shortDesc: '16GB GDDR7 санах ойтой, гурван сэнстэй шинэ үеийн хүчирхэг график карт.',
       specs: {
@@ -614,7 +614,7 @@
       stock: 6,
       active: true,
       featured: false,
-      image: makeProductSvg('gpu', 'MSI', 'RTX 4070 SUPER', '#E11D48'),
+      image: 'images/part-02.jpg',
       detailUrl: 'product-parts.html?id=part-02',
       shortDesc: '2K өндөр FPS тоглоом болон контент бүтээлтийн тэнцвэртэй график карт.',
       specs: {
@@ -639,7 +639,7 @@
       stock: 7,
       active: true,
       featured: false,
-      image: makeProductSvg('cpu', 'AMD', 'Ryzen 7 9800X3D', '#EA580C'),
+      image: 'images/part-03.jpg',
       detailUrl: 'product-parts.html?id=part-03',
       shortDesc: '3D V-Cache технологитой, тоглоомын гүйцэтгэлээр тэргүүлэгч AM5 процессор.',
       specs: {
@@ -719,7 +719,7 @@
       stock: 6,
       active: true,
       featured: false,
-      image: makeProductSvg('motherboard', 'ASUS TUF', 'B650-PLUS WIFI', '#0EA5A4'),
+      image: 'images/part-06.jpg',
       detailUrl: 'product-parts.html?id=part-06',
       shortDesc: 'AM5 сокет, зөвхөн DDR5 санах ой болон PCIe 5.0 M.2 дэмждэг найдвартай эх хавтан.',
       specs: {
@@ -857,7 +857,7 @@
       stock: 7,
       active: true,
       featured: true,
-      image: makeProductSvg('keyboard', 'Razer', 'BlackWidow V4 Pro 75%', '#16A34A'),
+      image: 'images/per-01.jpg',
       detailUrl: 'product-peripherals.html',
       shortDesc: 'OLED дэлгэц, hot-swappable switch болон утасгүй холболттой дээд зэрэглэлийн механик гар.',
       specs: {
@@ -998,7 +998,7 @@
       stock: 15,
       active: true,
       featured: true,
-      image: makeProductSvg('router', 'TP-Link', 'Archer C24 AC750', '#0EA5A4'),
+      image: 'images/net-01.jpg',
       detailUrl: 'product-network.html',
       shortDesc: '2.4GHz ба 5GHz хос зурваст ажилладаг авсаархан, найдвартай гэрийн Wi-Fi чиглүүлэгч.',
       specs: {
@@ -1022,7 +1022,7 @@
       stock: 8,
       active: true,
       featured: false,
-      image: makeProductSvg('router', 'TP-Link', 'Archer AX55 AX3000', '#0284C7'),
+      image: 'images/net-02.jpg',
       detailUrl: 'product-network.html?id=net-02',
       shortDesc: 'Гигабит порт, OFDMA технологи бүхий өндөр хурдны Wi-Fi 6 чиглүүлэгч.',
       specs: {
